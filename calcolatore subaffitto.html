@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcolatore Subaffitto</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f5;color:#1a1a1a;padding:0 0 2rem}
+.header{background:#1a1a1a;color:#fff;padding:1rem 1.25rem;position:sticky;top:0;z-index:10}
+.header h1{font-size:17px;font-weight:600}
+.header p{font-size:13px;opacity:.6;margin-top:2px}
+.wrap{padding:1rem}
+.section{background:#fff;border-radius:12px;padding:1rem 1.25rem;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.section-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:14px;font-weight:500;color:#1a1a1a;margin-bottom:3px}
+.field .hint{font-size:12px;color:#999;margin-bottom:5px}
+.field input{width:100%;padding:11px 12px;font-size:16px;border:1.5px solid #e0e0e0;border-radius:8px;background:#fff;color:#1a1a1a;-webkit-appearance:none}
+.field input:focus{outline:none;border-color:#1a1a1a}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toggle-row{display:flex;gap:6px;margin-bottom:4px}
+.toggle-btn{flex:1;padding:9px 6px;font-size:12px;font-weight:500;border:1.5px solid #e0e0e0;border-radius:8px;background:#fff;color:#888;cursor:pointer;text-align:center;transition:.15s}
+.toggle-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.results{background:#fff;border-radius:12px;padding:1rem 1.25rem;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi{background:#f9f9f9;border-radius:10px;padding:12px}
+.kpi .l{font-size:11px;color:#888;margin-bottom:4px}
+.kpi .v{font-size:20px;font-weight:600}
+.kpi .s{font-size:11px;color:#aaa;margin-top:2px}
+.kpi.green .v{color:#16a34a}
+.kpi.red .v{color:#dc2626}
+.kpi.amber .v{color:#d97706}
+.big-result{background:#1a1a1a;color:#fff;border-radius:12px;padding:1.25rem;margin-bottom:12px;text-align:center}
+.big-result .l{font-size:13px;opacity:.6;margin-bottom:6px}
+.big-result .v{font-size:36px;font-weight:700}
+.big-result .s{font-size:13px;opacity:.6;margin-top:4px}
+.big-result.green{background:#16a34a}
+.big-result.red{background:#dc2626}
+.big-result.amber{background:#d97706}
+.breakdown{border-top:1px solid #f0f0f0;margin-top:12px;padding-top:12px}
+.brow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:14px;border-bottom:1px solid #f9f9f9}
+.brow:last-child{border-bottom:none;font-weight:600;font-size:15px;padding-top:8px}
+.brow .lbl{color:#666}
+.green{color:#16a34a}
+.red{color:#dc2626}
+.amber{color:#d97706}
+.note{background:#fffbeb;border:1px solid #fed7aa;border-radius:8px;padding:10px 12px;font-size:13px;color:#92400e;margin-top:10px;line-height:1.5}
+.note.good{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.note.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.section-title-block{font-size:16px;font-weight:600;color:#1a1a1a;margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Calcolatore Subaffitto</h1>
+  <p>Inserisci i dati — il netto si aggiorna in tempo reale</p>
+</div>
+
+<div class="wrap">
+
+<div class="section">
+  <div class="section-title">Canone pagato al proprietario</div>
+  <div class="field">
+    <label>Totale canone mensile (€)</label>
+    <div class="hint">Quanto paghi in totale per tutti gli appartamenti</div>
+    <input type="number" id="canone" value="7000" inputmode="numeric" oninput="calc()">
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Stanze — affitto lungo termine</div>
+  <div class="row2">
+    <div class="field">
+      <label>N° stanze</label>
+      <input type="number" id="nStanze" value="11" inputmode="numeric" oninput="calc()">
+    </div>
+    <div class="field">
+      <label>€/stanza/mese</label>
+      <input type="number" id="prezzoStanza" value="700" inputmode="numeric" oninput="calc()">
+    </div>
+  </div>
+  <div class="row2">
+    <div class="field">
+      <label>Occupazione (%)</label>
+      <input type="number" id="occStanze" value="90" inputmode="numeric" oninput="calc()">
+    </div>
+    <div class="field">
+      <label>N° appartamenti</label>
+      <div class="hint">Per calcolo utenze</div>
+      <input type="number" id="nAptStanze" value="4" inputmode="numeric" oninput="calc()">
+    </div>
+  </div>
+  <div class="field">
+    <label>Utenze per appartamento/mese (€)</label>
+    <div class="hint">Luce, gas, wifi inclusi nel canone stanze</div>
+    <input type="number" id="utenze" value="200" inputmode="numeric" oninput="calc()">
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Airbnb / locazioni brevi</div>
+  <div class="row2">
+    <div class="field">
+      <label>N° appartamenti</label>
+      <input type="number" id="nAirbnb" value="4" inputmode="numeric" oninput="calc()">
+    </div>
+    <div class="field">
+      <label>€/notte</label>
+      <input type="number" id="prezzoNotte" value="90" inputmode="numeric" oninput="calc()">
+    </div>
+  </div>
+  <div class="row2">
+    <div class="field">
+      <label>Occupazione (%)</label>
+      <input type="number" id="occAirbnb" value="60" inputmode="numeric" oninput="calc()">
+    </div>
+    <div class="field">
+      <label>Costo pulizie/cambio (€)</label>
+      <input type="number" id="pulizie" value="30" inputmode="numeric" oninput="calc()">
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Spese fisse mensili</div>
+  <div class="row2">
+    <div class="field">
+      <label>Commercialista (€)</label>
+      <input type="number" id="commercialista" value="333" inputmode="numeric" oninput="calc()">
+    </div>
+    <div class="field">
+      <label>Software gestione (€)</label>
+      <input type="number" id="software" value="67" inputmode="numeric" oninput="calc()">
+    </div>
+  </div>
+  <div class="field">
+    <label>Manutenzione ordinaria/mese (€)</label>
+    <input type="number" id="manutenzione" value="250" inputmode="numeric" oninput="calc()">
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Regime fiscale</div>
+  <div class="toggle-row">
+    <div class="toggle-btn active" onclick="setTax('nhr',this)">NHR Portogallo</div>
+    <div class="toggle-btn" onclick="setTax('srl',this)">SRL Italia</div>
+    <div class="toggle-btn" onclick="setTax('lordo',this)">Solo lordo</div>
+  </div>
+  <div style="font-size:11px;color:#aaa;margin-top:6px" id="taxNote">IRES 24% — dividendi 0% con NHR Portogallo</div>
+</div>
+
+<div id="risultati"></div>
+
+</div>
+
+<script>
+let taxMode = 'nhr';
+
+function setTax(mode, el) {
+  taxMode = mode;
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const notes = {
+    nhr: 'IRES 24% — dividendi 0% con NHR Portogallo',
+    srl: 'IRES 24% sugli utili + 26% sui dividendi',
+    lordo: 'Nessuna tassa — solo flusso operativo lordo'
+  };
+  document.getElementById('taxNote').textContent = notes[mode];
+  calc();
+}
+
+function fmt(n) {
+  const abs = Math.abs(Math.round(n));
+  const str = abs.toLocaleString('it-IT');
+  return (n < 0 ? '-€' : '€') + str;
+}
+
+function calc() {
+  const canone = +document.getElementById('canone').value || 0;
+  const nStanze = +document.getElementById('nStanze').value || 0;
+  const prezzoStanza = +document.getElementById('prezzoStanza').value || 0;
+  const occStanze = (+document.getElementById('occStanze').value || 0) / 100;
+  const utenze = +document.getElementById('utenze').value || 0;
+  const nAptStanze = +document.getElementById('nAptStanze').value || 0;
+  const nAirbnb = +document.getElementById('nAirbnb').value || 0;
+  const prezzoNotte = +document.getElementById('prezzoNotte').value || 0;
+  const occAirbnb = (+document.getElementById('occAirbnb').value || 0) / 100;
+  const pulizie = +document.getElementById('pulizie').value || 0;
+  const commercialista = +document.getElementById('commercialista').value || 0;
+  const software = +document.getElementById('software').value || 0;
+  const manutenzione = +document.getElementById('manutenzione').value || 0;
+
+  const entStanze = Math.round(nStanze * prezzoStanza * occStanze);
+  const nottiMese = Math.round(30 * occAirbnb);
+  const lordo_ab = Math.round(prezzoNotte * nottiMese * nAirbnb);
+  const comm_ab = Math.round(lordo_ab * 0.03);
+  const cambi = Math.round(nottiMese * nAirbnb * 0.5);
+  const costo_pulizie = Math.round(cambi * pulizie);
+  const entAirbnb = lordo_ab - comm_ab - costo_pulizie;
+  const totEntrate = entStanze + entAirbnb;
+
+  const speseUtenze = Math.round(utenze * nAptStanze);
+  const speseFisse = Math.round(commercialista + software + manutenzione);
+  const totSpese = speseUtenze + speseFisse + canone + comm_ab + costo_pulizie;
+  const utileOp = totEntrate - totSpese + comm_ab + costo_pulizie;
+  const utileOperativo = totEntrate - canone - speseUtenze - speseFisse - comm_ab - costo_pulizie;
+
+  let nettoTotale, taxAmount;
+  if (taxMode === 'nhr') {
+    taxAmount = Math.round(Math.max(0, utileOperativo) * 0.24);
+    nettoTotale = utileOperativo - taxAmount;
+  } else if (taxMode === 'srl') {
+    const dopoIres = Math.round(Math.max(0, utileOperativo) * 0.76);
+    taxAmount = Math.round(Math.max(0, utileOperativo) * 0.24) + Math.round(dopoIres * 0.26);
+    nettoTotale = utileOperativo - taxAmount;
+  } else {
+    taxAmount = 0;
+    nettoTotale = utileOperativo;
+  }
+
+  const nettoSocio = Math.round(nettoTotale / 2);
+  const bigClass = nettoSocio >= 2000 ? 'green' : nettoSocio >= 800 ? 'amber' : 'red';
+  const okClass = utileOperativo >= 0 ? 'green' : 'red';
+
+  let noteHtml = '';
+  if (utileOperativo < 0) {
+    noteHtml = `<div class="note bad">⚠️ Con questi parametri il business è in perdita. Abbassa il canone al proprietario o aumenta occupazione e tariffe.</div>`;
+  } else if (nettoSocio < 800) {
+    noteHtml = `<div class="note">Margine basso. Prova ad abbassare il canone o aumentare le tariffe Airbnb.</div>`;
+  } else if (nettoSocio >= 2000) {
+    noteHtml = `<div class="note good">Ottimo risultato. Il business è sostenibile e profittevole.</div>`;
+  }
+
+  let taxRow = '';
+  if (taxMode !== 'lordo') {
+    const taxLabel = taxMode === 'nhr' ? 'IRES 24% (dividendi 0% NHR)' : 'IRES 24% + dividendi 26%';
+    taxRow = `<div class="brow"><span class="lbl">${taxLabel}</span><span class="red">${fmt(-taxAmount)}</span></div>`;
+  }
+
+  document.getElementById('risultati').innerHTML = `
+    <div class="big-result ${bigClass}">
+      <div class="l">Netto per socio / mese</div>
+      <div class="v">${fmt(nettoSocio)}</div>
+      <div class="s">${fmt(nettoSocio * 12)} / anno per socio</div>
+    </div>
+
+    <div class="results">
+      <div class="section-title-block">Dettaglio flussi mensili</div>
+      <div class="kpi-grid">
+        <div class="kpi green">
+          <div class="l">Entrate stanze</div>
+          <div class="v">${fmt(entStanze)}</div>
+          <div class="s">${nStanze} stanze · ${Math.round(occStanze*100)}% occ.</div>
+        </div>
+        <div class="kpi green">
+          <div class="l">Entrate Airbnb</div>
+          <div class="v">${fmt(entAirbnb)}</div>
+          <div class="s">${nAirbnb} apt · ${nottiMese} notti/mese</div>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <div class="brow"><span class="lbl">Totale entrate</span><span class="green">${fmt(totEntrate)}</span></div>
+        <div class="brow"><span class="lbl">Canone al proprietario</span><span class="red">${fmt(-canone)}</span></div>
+        <div class="brow"><span class="lbl">Utenze (${nAptStanze} apt × €${utenze})</span><span class="red">${fmt(-speseUtenze)}</span></div>
+        <div class="brow"><span class="lbl">Commissioni Airbnb (3%)</span><span class="red">${fmt(-comm_ab)}</span></div>
+        <div class="brow"><span class="lbl">Pulizie (${cambi} cambi × €${pulizie})</span><span class="red">${fmt(-costo_pulizie)}</span></div>
+        <div class="brow"><span class="lbl">Spese fisse (comm. + software + manutenzione)</span><span class="red">${fmt(-speseFisse)}</span></div>
+        <div class="brow"><span class="lbl">Utile operativo</span><span class="${okClass}">${fmt(utileOperativo)}</span></div>
+        ${taxRow}
+        <div class="brow"><span class="lbl">Netto totale (2 soci)</span><span class="${okClass}">${fmt(nettoTotale)}</span></div>
+      </div>
+
+      ${noteHtml}
+    </div>
+  `;
+}
+
+calc();
+</script>
+</body>
+</html>
