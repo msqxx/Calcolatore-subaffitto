@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Calcolatore Subaffitto Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;color:#1a1a1a;padding-bottom:3rem}
+.header{background:#1a1a1a;color:#fff;padding:1rem 1.25rem;position:sticky;top:0;z-index:10}
+.header h1{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.header p{font-size:12px;opacity:.5;margin-top:2px}
+.section{background:#fff;border-radius:14px;padding:1.1rem 1.25rem;margin:10px 10px 0;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.stitle{font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.stitle span{background:#f0f0f0;border-radius:20px;padding:2px 8px}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:13px;font-weight:500;color:#333;margin-bottom:4px}
+.field .hint{font-size:11px;color:#aaa;margin-bottom:5px;line-height:1.4}
+.field input{width:100%;padding:11px 12px;font-size:16px;border:1.5px solid #e5e5e5;border-radius:10px;background:#fafafa;color:#1a1a1a;-webkit-appearance:none;transition:.15s}
+.field input:focus{outline:none;border-color:#1a1a1a;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toggle-wrap{margin-bottom:6px}
+.toggle-wrap label{display:block;font-size:13px;font-weight:500;color:#333;margin-bottom:8px}
+.toggle-row{display:flex;gap:5px;flex-wrap:wrap}
+.toggle-btn{flex:1;min-width:80px;padding:9px 6px;font-size:12px;font-weight:600;border:1.5px solid #e5e5e5;border-radius:10px;background:#fafafa;color:#888;cursor:pointer;text-align:center;transition:.15s;line-height:1.3}
+.toggle-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.toggle-btn.active.green{background:#15803d}
+.toggle-btn.active.amber{background:#b45309}
+.toggle-btn.active.red{background:#b91c1c}
+.tax-note{font-size:11px;color:#888;margin-top:6px;line-height:1.5;padding:8px;background:#f9f9f9;border-radius:8px}
+
+/* RISULTATI */
+.results-wrap{margin:10px 10px 0}
+.big-box{border-radius:16px;padding:1.25rem;margin-bottom:8px;text-align:center}
+.big-box .pre{font-size:12px;opacity:.7;margin-bottom:6px;font-weight:500}
+.big-box .main{font-size:40px;font-weight:700;letter-spacing:-1px}
+.big-box .sub{font-size:13px;opacity:.7;margin-top:6px}
+.big-box.green{background:#15803d;color:#fff}
+.big-box.amber{background:#b45309;color:#fff}
+.big-box.red{background:#b91c1c;color:#fff}
+.big-box.gray{background:#1a1a1a;color:#fff}
+
+.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.kpi{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.kpi .l{font-size:10px;color:#aaa;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-size:19px;font-weight:700}
+.kpi .s{font-size:10px;color:#aaa;margin-top:2px}
+.kpi.ok .v{color:#15803d}
+.kpi.warn .v{color:#b45309}
+.kpi.bad .v{color:#b91c1c}
+.kpi.neutral .v{color:#1a1a1a}
+
+.breakdown-box{background:#fff;border-radius:14px;padding:1rem 1.25rem;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.breakdown-box h3{font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f0f0f0}
+.brow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;border-bottom:1px solid #fafafa}
+.brow:last-child{border-bottom:none}
+.brow.total{font-weight:700;font-size:14px;padding-top:10px;margin-top:4px;border-top:1.5px solid #f0f0f0;border-bottom:none}
+.brow .lbl{color:#555;flex:1}
+.brow .val{font-weight:500;margin-left:8px}
+.brow .val.ok{color:#15803d}
+.brow .val.bad{color:#b91c1c}
+.brow .val.warn{color:#b45309}
+.brow .val.neu{color:#1a1a1a}
+
+.note-box{border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6;margin-bottom:8px}
+.note-box.good{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d}
+.note-box.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.note-box.bad{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.note-box.info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+
+.scenario-compare{background:#fff;border-radius:14px;padding:1rem 1.25rem;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.scenario-compare h3{font-size:13px;font-weight:700;margin-bottom:12px}
+.sc-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:6px;background:#fafafa}
+.sc-row .name{font-size:12px;color:#555;flex:1}
+.sc-row .amount{font-size:16px;font-weight:700}
+.sc-row.highlight{background:#f0fdf4;border:1px solid #bbf7d0}
+.sc-row.highlight .amount{color:#15803d}
+
+.divider{height:1px;background:#e5e5e5;margin:10px 0}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Calcolatore Subaffitto Pro</h1>
+  <p>Tutte le variabili — aggiorna in tempo reale</p>
+</div>
+
+<!-- CANONE -->
+<div class="section" style="margin-top:10px">
+  <div class="stitle"><span>Canone proprietario</span></div>
+  <div class="field">
+    <label>Canone mensile totale (€)</label>
+    <div class="hint">Quanto paghi al proprietario per tutti gli appartamenti</div>
+    <input type="number" id="canone" value="7000" inputmode="numeric" oninput="calc()">
+  </div>
+</div>
+
+<!-- STANZE -->
+<div class="section">
+  <div class="stitle"><span>Stanze — lungo termine</span></div>
+  <div class="row2">
+    <div class="field">
+      <label>N° stanze totali</label>
+      <input type="number" id="nStanze" value="11" inputmode="numeric" oninput="calc()">
+    </div>
+    <div class="field">
+      <label>€ / stanza / mese</label>
+      <input type="number" id="prezzoStanza" value="700" inputmode="numeric" oninput="calc()">
+    </div>
+  </div>
+  <div class="row2">
+    <div class="field">
+      <label>Occupazione (%)</label>
+      <input type="number" id="occStanze" value="90" min="0" max="100" inputmode="numeric" oninput="calc()">
+    </div>
+    <div class="field">
+      <label>N° appartamenti</label>
+      <div class="hint">Per calcolo utenze</div>
+      <input type="number" id="nAptStanze" value="4" inputmode="numeric" oninput="calc()">
+    </div>
+  </div>
+  <div class="field">
+    <label>Utenze per appartamento / mese (€)</label>
+    <div class="hint">Luce, gas, wifi — a carico tuo incluso nel canone stanze</div>
+    <input type="number" id="utenze" value="200" inputmode="numeric" oninput="calc()">
+  </div>
+</div>
+
+<!-- AIRBNB -->
+<div class="section">
+  <div class="stitle"><span>Airbnb / locazioni brevi</span></div>
+  <div class="row2">
+    <div class="field">
+      <label>N° appartamenti Airbnb</label>
+      <input type="number" id="nAirbnb" value="4" inputmode="numeric" oninput="calc()">
+    </div>
+    <div class="field">
+      <label>€ / notte</label>
+      <input type="number" id="prezzoNotte" value="90" inputmode="numeric" oninput="calc()">
+    </div>
+  </div>
+  <div class="row2">
+    <div class="field">
+      <label>Occupazione (%)</label>
+      <input type="number" id="occAirbnb" value="60" min="0" max="100" inputmode="numeric" oninput="calc()">
+    </div>
+    <div class="field">
+      <label>Pulizie / cambio (€)</label>
+      <input type="number" id="pulizie" value="30" inputmode="numeric" oninput="calc()">
+    </div>
+  </div>
+  <div class="field">
+    <label>Commissione piattaforma (%)</label>
+    <div class="hint">Airbnb ~3%, Booking ~15%</div>
+    <input type="number" id="commPerc" value="3" min="0" max="30" inputmode="numeric" oninput="calc()">
+  </div>
+</div>
+
+<!-- SPESE SRL -->
+<div class="section">
+  <div class="stitle"><span>Spese operative mensili</span></div>
+  <div class="row2">
+    <div class="field">
+      <label>Commercialista (€)</label>
+      <div class="hint">~€4.000/anno</div>
+      <input type="number" id="commercialista" value="333" inputmode="numeric" oninput="calc()">
+    </div>
+    <div class="field">
+      <label>Software gestione (€)</label>
+      <div class="hint">Pricelabs, PMS, etc.</div>
+      <input type="number" id="software" value="67" inputmode="numeric" oninput="calc()">
+    </div>
+  </div>
+  <div class="row2">
+    <div class="field">
+      <label>Manutenzione (€)</label>
+      <input type="number" id="manutenzione" value="250" inputmode="numeric" oninput="calc()">
+    </div>
+    <div class="field">
+      <label>Altro / mese (€)</label>
+      <div class="hint">Assicurazione, varie</div>
+      <input type="number" id="altro" value="100" inputmode="numeric" oninput="calc()">
+    </div>
+  </div>
+</div>
+
+<!-- FISCALITA SRL -->
+<div class="section">
+  <div class="stitle"><span>Struttura fiscale SRL</span></div>
+
+  <div class="toggle-wrap">
+    <label>Regime fiscale</label>
+    <div class="toggle-row">
+      <div class="toggle-btn active green" onclick="setMode('nhr',this)">NHR Portogallo</div>
+      <div class="toggle-btn amber" onclick="setMode('srl',this)">SRL standard</div>
+      <div class="toggle-btn" onclick="setMode('lordo',this)">Solo lordo</div>
+    </div>
+  </div>
+  <div class="tax-note" id="taxNote">
+    <strong>NHR Portogallo:</strong> SRL paga IRES 24% + IRAP 3,9% in Italia. I dividendi che ricevi in Portogallo sono esenti da tassazione grazie al vecchio regime NHR. Tassazione effettiva totale: ~28%.
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="toggle-wrap" id="divWrap">
+    <label>Strategia dividendi</label>
+    <div class="toggle-row">
+      <div class="toggle-btn active" id="divSi" onclick="setDiv('si',this)">Stacchiamo dividendi</div>
+      <div class="toggle-btn" id="divNo" onclick="setDiv('no',this)">Lasciamo in SRL</div>
+    </div>
+    <div class="tax-note" id="divNote">I dividendi vengono distribuiti ai soci. Tassazione aggiuntiva dipende dal regime fiscale scelto.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="toggle-wrap">
+    <label>N° soci</label>
+    <div class="toggle-row">
+      <div class="toggle-btn active" onclick="setSoci(2,this)">2 soci</div>
+      <div class="toggle-btn" onclick="setSoci(1,this)">1 socio</div>
+      <div class="toggle-btn" onclick="setSoci(3,this)">3 soci</div>
+    </div>
+  </div>
+
+  <div class="field" style="margin-top:8px">
+    <label>IRES % (default 24%)</label>
+    <div class="hint">Imposta sul reddito delle società</div>
+    <input type="number" id="iresPerc" value="24" min="0" max="50" inputmode="numeric" oninput="calc()">
+  </div>
+  <div class="field">
+    <label>IRAP % (default 3,9%)</label>
+    <div class="hint">Imposta regionale attività produttive — deducibile parzialmente</div>
+    <input type="number" id="irapPerc" value="3.9" min="0" max="10" step="0.1" inputmode="decimal" oninput="calc()">
+  </div>
+</div>
+
+<!-- RISULTATI -->
+<div class="results-wrap" id="risultati"></div>
+
+<script>
+let taxMode = 'nhr';
+let divMode = 'si';
+let nSoci = 2;
+
+function setMode(mode, el) {
+  taxMode = mode;
+  document.querySelectorAll('.toggle-btn').forEach(b => {
+    if(b.onclick && b.onclick.toString().includes('setMode')) {
+      b.classList.remove('active','green','amber');
+    }
+  });
+  el.classList.add('active');
+  if(mode==='nhr') el.classList.add('green');
+  if(mode==='srl') el.classList.add('amber');
+
+  const notes = {
+    nhr: '<strong>NHR Portogallo:</strong> SRL paga IRES 24% + IRAP 3,9% in Italia. I dividendi che ricevi in Portogallo sono esenti grazie al vecchio regime NHR. Tassazione effettiva totale: ~28%.',
+    srl: '<strong>SRL standard Italia:</strong> SRL paga IRES 24% + IRAP 3,9%. Se staccate dividendi, pagate ulteriore 26% su quanto prelevato. Tassazione effettiva totale: ~44%.',
+    lordo: '<strong>Solo lordo:</strong> Mostra il flusso operativo senza considerare le tasse. Utile per capire il margine grezzo.'
+  };
+  document.getElementById('taxNote').innerHTML = notes[mode];
+  document.getElementById('divWrap').style.opacity = mode==='lordo' ? '.4' : '1';
+  calc();
+}
+
+function setDiv(mode, el) {
+  divMode = mode;
+  document.querySelectorAll('.toggle-btn').forEach(b => {
+    if(b.onclick && b.onclick.toString().includes('setDiv')) b.classList.remove('active');
+  });
+  el.classList.add('active');
+  const notes = {
+    si: 'I dividendi vengono distribuiti ai soci. La tassazione aggiuntiva dipende dal regime (NHR=0%, SRL standard=26%).',
+    no: 'Gli utili restano in SRL. Nessuna tassa aggiuntiva ora — pagherete il 26% solo quando li preleverete in futuro.'
+  };
+  document.getElementById('divNote').textContent = notes[mode];
+  calc();
+}
+
+function setSoci(n, el) {
+  nSoci = n;
+  document.querySelectorAll('.toggle-btn').forEach(b => {
+    if(b.onclick && b.onclick.toString().includes('setSoci')) b.classList.remove('active');
+  });
+  el.classList.add('active');
+  calc();
+}
+
+function fmt(n, sign=false) {
+  const abs = Math.abs(Math.round(n));
+  const str = abs.toLocaleString('it-IT');
+  if(sign && n < 0) return '−€'+str;
+  if(sign && n >= 0) return '+€'+str;
+  return '€'+str;
+}
+
+function calc() {
+  const canone = +document.getElementById('canone').value||0;
+  const nStanze = +document.getElementById('nStanze').value||0;
+  const prezzoStanza = +document.getElementById('prezzoStanza').value||0;
+  const occStanze = (+document.getElementById('occStanze').value||0)/100;
+  const utenze = +document.getElementById('utenze').value||0;
+  const nAptStanze = +document.getElementById('nAptStanze').value||0;
+  const nAirbnb = +document.getElementById('nAirbnb').value||0;
+  const prezzoNotte = +document.getElementById('prezzoNotte').value||0;
+  const occAirbnb = (+document.getElementById('occAirbnb').value||0)/100;
+  const pulizie = +document.getElementById('pulizie').value||0;
+  const commPerc = (+document.getElementById('commPerc').value||0)/100;
+  const commercialista = +document.getElementById('commercialista').value||0;
+  const software = +document.getElementById('software').value||0;
+  const manutenzione = +document.getElementById('manutenzione').value||0;
+  const altro = +document.getElementById('altro').value||0;
+  const iresPerc = (+document.getElementById('iresPerc').value||24)/100;
+  const irapPerc = (+document.getElementById('irapPerc').value||3.9)/100;
+
+  // ENTRATE
+  const entStanze = Math.round(nStanze * prezzoStanza * occStanze);
+  const nottiMese = Math.round(30 * occAirbnb);
+  const lordoAb = Math.round(prezzoNotte * nottiMese * nAirbnb);
+  const commAb = Math.round(lordoAb * commPerc);
+  const cambi = Math.round(nottiMese * nAirbnb * 0.5);
+  const costoPulizie = Math.round(cambi * pulizie);
+  const entAirbnb = lordoAb - commAb - costoPulizie;
+  const totEntrate = entStanze + entAirbnb;
+
+  // SPESE OPERATIVE
+  const speseUtenze = Math.round(utenze * nAptStanze);
+  const speseFisse = Math.round(commercialista + software + manutenzione + altro);
+  const totSpeseOp = speseUtenze + speseFisse + commAb + costoPulizie + canone;
+
+  // UTILE OPERATIVO (prima tasse)
+  const utileOp = totEntrate - totSpeseOp;
+
+  // TASSE
+  let ires=0, irap=0, tassaDividendi=0, nettoSRL=0, nettoDistribuito=0;
+
+  if(taxMode !== 'lordo' && utileOp > 0) {
+    irap = Math.round(utileOp * irapPerc);
+    const imponibileIres = utileOp - irap;
+    ires = Math.round(Math.max(0, imponibileIres) * iresPerc);
+    nettoSRL = utileOp - irap - ires;
+
+    if(divMode === 'si') {
+      if(taxMode === 'nhr') {
+        tassaDividendi = 0; // esente NHR
+      } else if(taxMode === 'srl') {
+        tassaDividendi = Math.round(nettoSRL * 0.26);
+      }
+      nettoDistribuito = nettoSRL - tassaDividendi;
+    } else {
+      nettoDistribuito = nettoSRL; // resta in SRL, no tassa dividendi ora
+    }
+  } else {
+    nettoSRL = utileOp;
+    nettoDistribuito = utileOp;
+  }
+
+  const totTasse = irap + ires + tassaDividendi;
+  const nettoSocio = Math.round(nettoDistribuito / nSoci);
+  const nettoAnnuo = nettoDistribuito * 12;
+  const nettoSocioAnnuo = nettoSocio * 12;
+
+  // COLORI
+  const bigClass = nettoSocio >= 2000 ? 'green' : nettoSocio >= 800 ? 'amber' : nettoSocio >= 0 ? 'gray' : 'red';
+  const kpiOpClass = utileOp >= 0 ? 'ok' : 'bad';
+
+  // SCENARIO COMPARE
+  let scenario_nhr_si=0, scenario_nhr_no=0, scenario_srl_si=0, scenario_srl_no=0;
+  if(utileOp > 0) {
+    const irap_ = utileOp * irapPerc;
+    const ires_ = Math.max(0, utileOp - irap_) * iresPerc;
+    const nettoSRL_ = utileOp - irap_ - ires_;
+    scenario_nhr_si = Math.round((nettoSRL_ - 0) / nSoci);
+    scenario_nhr_no = Math.round(nettoSRL_ / nSoci);
+    scenario_srl_si = Math.round((nettoSRL_ - nettoSRL_*0.26) / nSoci);
+    scenario_srl_no = Math.round(nettoSRL_ / nSoci);
+  }
+
+  const bestScenario = Math.max(scenario_nhr_si, scenario_nhr_no, scenario_srl_si, scenario_srl_no);
+
+  // LABEL
+  let divLabel = '';
+  if(taxMode === 'lordo') divLabel = '';
+  else if(divMode === 'no') divLabel = 'Utili lasciati in SRL (nessuna tassa dividendi ora)';
+  else if(taxMode === 'nhr') divLabel = 'Dividendi esenti — NHR Portogallo (0%)';
+  else divLabel = 'Dividendi tassati al 26%';
+
+  document.getElementById('risultati').innerHTML = `
+    <div class="big-box ${bigClass}">
+      <div class="pre">Netto per socio / mese</div>
+      <div class="main">${fmt(nettoSocio)}</div>
+      <div class="sub">${fmt(nettoSocioAnnuo)} all'anno per socio &nbsp;·&nbsp; ${nSoci} soci</div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi ok">
+        <div class="l">Entrate stanze</div>
+        <div class="v">${fmt(entStanze)}</div>
+        <div class="s">${nStanze} stanze · ${Math.round(occStanze*100)}% occ.</div>
+      </div>
+      <div class="kpi ok">
+        <div class="l">Entrate Airbnb</div>
+        <div class="v">${fmt(entAirbnb)}</div>
+        <div class="s">${nAirbnb} apt · ${nottiMese} notti/mese</div>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi ${kpiOpClass}">
+        <div class="l">Utile operativo</div>
+        <div class="v">${fmt(utileOp)}</div>
+        <div class="s">Prima delle tasse</div>
+      </div>
+      <div class="kpi neutral">
+        <div class="l">Tasse totali SRL</div>
+        <div class="v">${fmt(totTasse)}</div>
+        <div class="s">IRES + IRAP${divMode==='si' && taxMode==='srl' ? ' + div.' : ''}</div>
+      </div>
+    </div>
+
+    <div class="breakdown-box">
+      <h3>Flusso entrate mensile</h3>
+      <div class="brow"><span class="lbl">Stanze (${nStanze} × €${prezzoStanza} × ${Math.round(occStanze*100)}%)</span><span class="val ok">${fmt(entStanze)}</span></div>
+      <div class="brow"><span class="lbl">Airbnb lordo (${nAirbnb} apt × €${prezzoNotte} × ${nottiMese}gg)</span><span class="val ok">${fmt(lordoAb)}</span></div>
+      <div class="brow"><span class="lbl">— Commissioni piattaforma (${Math.round(commPerc*100)}%)</span><span class="val bad">${fmt(-commAb,true)}</span></div>
+      <div class="brow"><span class="lbl">— Pulizie (${cambi} cambi × €${pulizie})</span><span class="val bad">${fmt(-costoPulizie,true)}</span></div>
+      <div class="brow total"><span class="lbl">Totale entrate nette</span><span class="val ok">${fmt(totEntrate)}</span></div>
+    </div>
+
+    <div class="breakdown-box">
+      <h3>Flusso uscite mensile</h3>
+      <div class="brow"><span class="lbl">Canone al proprietario</span><span class="val bad">${fmt(-canone,true)}</span></div>
+      <div class="brow"><span class="lbl">Utenze (${nAptStanze} apt × €${utenze})</span><span class="val bad">${fmt(-speseUtenze,true)}</span></div>
+      <div class="brow"><span class="lbl">Commercialista</span><span class="val bad">${fmt(-commercialista,true)}</span></div>
+      <div class="brow"><span class="lbl">Software gestione</span><span class="val bad">${fmt(-software,true)}</span></div>
+      <div class="brow"><span class="lbl">Manutenzione ordinaria</span><span class="val bad">${fmt(-manutenzione,true)}</span></div>
+      <div class="brow"><span class="lbl">Altre spese</span><span class="val bad">${fmt(-altro,true)}</span></div>
+      <div class="brow total"><span class="lbl">Totale uscite operative</span><span class="val bad">${fmt(-totSpeseOp,true)}</span></div>
+    </div>
+
+    ${taxMode !== 'lordo' ? `
+    <div class="breakdown-box">
+      <h3>Calcolo fiscale SRL</h3>
+      <div class="brow"><span class="lbl">Utile operativo (pre-tasse)</span><span class="val ${kpiOpClass}">${fmt(utileOp)}</span></div>
+      <div class="brow"><span class="lbl">IRAP ${Math.round(irapPerc*100*10)/10}% (regionale)</span><span class="val bad">${fmt(-irap,true)}</span></div>
+      <div class="brow"><span class="lbl">IRES ${Math.round(iresPerc*100)}% (imposta società)</span><span class="val bad">${fmt(-ires,true)}</span></div>
+      <div class="brow"><span class="lbl">Utile netto SRL (dopo IRES+IRAP)</span><span class="val neu">${fmt(nettoSRL)}</span></div>
+      ${divMode==='si' ? `<div class="brow"><span class="lbl">${divLabel}</span><span class="val ${tassaDividendi===0?'ok':'bad'}">${tassaDividendi===0?'€0 (esente)':fmt(-tassaDividendi,true)}</span></div>` : `<div class="brow"><span class="lbl">Utili lasciati in SRL (nessun prelievo)</span><span class="val warn">€0 ora</span></div>`}
+      <div class="brow total"><span class="lbl">Netto distribuito (${nSoci} soci)</span><span class="val ${nettoDistribuito>=0?'ok':'bad'}">${fmt(nettoDistribuito)}</span></div>
+    </div>
+    ` : ''}
+
+    <div class="scenario-compare">
+      <h3>Confronto scenari (per socio/mese)</h3>
+      <div class="sc-row ${scenario_nhr_si===bestScenario?'highlight':''}">
+        <span class="name">NHR Portogallo + dividendi subito</span>
+        <span class="amount">${fmt(scenario_nhr_si)}</span>
+      </div>
+      <div class="sc-row ${scenario_nhr_no===bestScenario && scenario_nhr_no!==scenario_nhr_si?'highlight':''}">
+        <span class="name">NHR Portogallo + utili in SRL</span>
+        <span class="amount">${fmt(scenario_nhr_no)}</span>
+      </div>
+      <div class="sc-row ${scenario_srl_si===bestScenario && scenario_srl_si!==scenario_nhr_si?'highlight':''}">
+        <span class="name">SRL Italia + dividendi subito</span>
+        <span class="amount">${fmt(scenario_srl_si)}</span>
+      </div>
+      <div class="sc-row">
+        <span class="name">SRL Italia + utili in SRL</span>
+        <span class="amount">${fmt(scenario_srl_no)}</span>
+      </div>
+    </div>
+
+    ${utileOp < 0 ? `<div class="note-box bad">⚠️ Il business è in perdita con questi parametri. Abbassa il canone al proprietario o aumenta occupazione e tariffe.</div>` : ''}
+    ${nettoSocio < 500 && utileOp >= 0 ? `<div class="note-box warn">Margine molto basso. Il canone al proprietario è la variabile che pesa di più — prova ad abbassarlo.</div>` : ''}
+    ${nettoSocio >= 2000 ? `<div class="note-box good">Ottimo risultato. Il business è solido e sostenibile.</div>` : ''}
+    <div class="note-box info">⚠️ Questo calcolatore è uno strumento indicativo. Verifica sempre i calcoli fiscali con un commercialista esperto in fiscalità internazionale Italia-Portogallo prima di prendere decisioni.</div>
+  `;
+}
+
+calc();
+</script>
+</body>
+</html>
